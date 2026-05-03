@@ -1,0 +1,17 @@
+# Build and run
+dist/
+*.log
+node_modules/
+
+# Editor
+*.swp
+*.tmp
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
