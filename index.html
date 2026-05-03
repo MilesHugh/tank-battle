@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>坦克大战</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1a1a1a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            margin: 20px auto;
+            background: #222;
+            border: 2px solid #444;
+            overflow: hidden;
+        }
+        #game-canvas {
+            background-color: #000;
+        }
+        .controls {
+            color: white;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .stats {
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            width: 800px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+        }
+        .instructions {
+            color: #fff;
+            background: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px;
+            max-width: 800px;
+        }
+    </style>
+</head>
+<body>
+    <h1>坦克大战</h1>
+    <div class="stats">
+        <div>生命值: <span id="lives">3</span></div>
+        <div>分数: <span id="score">0</span></div>
+        <div>关卡: <span id="level">1</span></span>
+    </div>
+    <div id="game-container">
+        <canvas id="game-canvas" width="800" height="600"></canvas>
+    </div>
+    <div class="instructions">
+        <p>使用方向键移动和射击 - 空格键射击</p>
+    </div>
+
+    <script>
+        // 游戏主逻辑
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // 游戏状态
+        let gameRunning = true;
+        let score = 0;
+        let lives = 3;
+        let level = 1;
+
+        // 坦克对象
+        const playerTank = {
+            x: 50,
+            y: 500,
+            width: 40,
+            height: 40,
+            speed: 2,
+            color: '#4169E1',
+            direction: 'up', // 'up', 'down', 'left', 'right'
+            xSpeed: 0,
+            ySpeed: 0
+        };
+
+        // 子弹数组
+        let bullets = [];
+
+        // 绘制坦克
+        function drawTank(x, y, width, height, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, width, height);
+
+            // 坦克炮管方向
+            ctx.fillStyle = '#FF0000';
+            if (playerTank.direction === 'up') {
+                ctx.fillRect(x + width/2 - 5, y - 10, 10, 10);
+            } else if (playerTank.direction === 'down') {
+                ctx.fillRect(x + width/2 - 5, y + height, 10, 10);
+            } else if (playerTank.direction === 'left') {
+                ctx.fillRect(x - 10, y + height/2 - 5, 10, 10);
+            } else if (playerTank.direction === 'right') {
+                ctx.fillRect(x + width, y + height/2 - 5, 10, 10);
+            }
+        }
+
+        // 绘制子弹
+        function drawBullet(x, y) {
+            ctx.fillStyle = '#FFFF00';
+            ctx.beginPath();
+            ctx.arc(x, y, 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 游戏主循环
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 更新玩家坦克位置
+            playerTank.x += playerTank.xSpeed;
+            playerTank.y += playerTank.ySpeed;
+
+            // 边界检查
+            if (playerTank.x < 0) playerTank.x = 0;
+            if (playerTank.y < 0) playerTank.y = 0;
+            if (playerTank.x > canvas.width - playerTank.width) playerTank.x = canvas.width - playerTank.width;
+            if (playerTank.y > canvas.height - playerTank.height) playerTank.y = canvas.height - playerTank.height;
+
+            // 绘制坦克
+            drawTank(playerTank.x, playerTank.y, playerTank.width, playerTank.height, playerTank.color);
+
+            // 更新子弹位置
+            for (let i = 0; i < bullets.length; i++) {
+                bullets[i].x += bullets[i].xSpeed;
+                bullets[i].y += bullets[i].ySpeed;
+                drawBullet(bullets[i].x, bullets[i].y);
+            }
+
+            // 绘制敌人坦克（示例）
+            drawTank(100, 100, 40, 40, '#FF0000');
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 键盘控制
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case 'ArrowUp':
+                    playerTank.ySpeed = -playerTank.speed;
+                    playerTank.direction = 'up';
+                    break;
+                case 'ArrowDown':
+                    playerTank.ySpeed = playerTank.speed;
+                    playerTank.direction = 'down';
+                    break;
+                case 'ArrowLeft':
+                    playerTank.xSpeed = -playerTank.speed;
+                    playerTank.direction = 'left';
+                    break;
+                case 'ArrowRight':
+                    playerTank.xSpeed = playerTank.speed;
+                    playerTank.direction = 'right';
+                    break;
+                case ' ':
+                    // 发射子弹
+                    bullets.push({
+                        x: playerTank.x + playerTank.width/2,
+                        y: playerTank.y + playerTank.height/2,
+                        xSpeed: 0,
+                        ySpeed: 0,
+                        speed: 5
+                    });
+                    break;
+            }
+        });
+
+        document.addEventListener('keyup', function(e) {
+            if (e.key.startsWith('Arrow')) {
+                playerTank.xSpeed = 0;
+                playerTank.ySpeed = 0;
+            }
+        });
+
+        // 开始游戏循环
+        gameLoop();
+    </script>
+</body>
+</html>
